@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>눈 휴식 타이머 - 20-20-20 규칙 & 25-5 포모도로</title>
+  <meta name="description" content="시각적 피로를 덜어주는 저자극 디자인의 눈 휴식 타이머. 20-20-20 규칙과 25-5 규칙을 지원하며 오프라인 및 모바일 최적화.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Permission Banner for Web Notifications -->
+  <div id="permission-banner" class="permission-banner hidden">
+    <span>💡 알림이 활성화되면 휴식 시간이 끝났을 때 브라우저 알림을 받으실 수 있습니다.</span>
+    <button id="btn-request-permission" class="btn-permission">알림 받기</button>
+  </div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header>
+      <h1 class="app-title">눈 휴식 타이머</h1>
+      <p class="app-subtitle">피로해진 눈을 위해 건강한 리듬을 지켜주세요</p>
+    </header>
+
+    <!-- Presets Control -->
+    <div class="presets-container">
+      <button id="preset-20" class="preset-btn active">20-20-20 규칙</button>
+      <button id="preset-25" class="preset-btn">25-5 포모도로</button>
+      <button id="preset-custom" class="preset-btn">사용자 설정</button>
+    </div>
+
+    <!-- Timer Visual Progress Circle -->
+    <div class="timer-visual">
+      <svg class="progress-ring" width="240" height="240">
+        <!-- Background circle -->
+        <circle class="progress-ring__circle-bg" stroke-width="6" fill="transparent" r="110" cx="120" cy="120"/>
+        <!-- Dynamic progress circle -->
+        <circle id="progress-circle" class="progress-ring__circle" stroke-width="8" stroke-linecap="round" fill="transparent" r="110" cx="120" cy="120"/>
+      </svg>
+      <div class="timer-text-container">
+        <span id="timer-state-label" class="timer-state-label">집중 시간</span>
+        <span id="timer-time" class="timer-time">20:00</span>
+        <span id="timer-sub-info" class="timer-sub-info">화면을 보고 작업하는 시간입니다.</span>
+      </div>
+    </div>
+
+    <!-- Control Buttons -->
+    <div class="controls-container">
+      <!-- Reset button -->
+      <button id="btn-reset" class="btn-icon" aria-label="재설정">
+        <svg viewBox="0 0 24 24">
+          <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+        </svg>
+      </button>
+      
+      <!-- Start/Pause button -->
+      <button id="btn-play-pause" class="btn-icon btn-play-pause" aria-label="시작">
+        <svg viewBox="0 0 24 24">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+      </button>
+      
+      <!-- Skip / Swap mode button -->
+      <button id="btn-skip" class="btn-icon" aria-label="건너뛰기">
+        <svg viewBox="0 0 24 24">
+          <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Interactive settings -->
+    <div class="settings-section">
+      <div class="settings-group">
+        <!-- Custom timer input fields (shown when Custom preset is selected) -->
+        <div id="custom-settings" class="setting-row hidden">
+          <div class="setting-label">
+            <span class="setting-title">시간 직접 조정</span>
+            <span class="setting-description">시간을 수동으로 입력하세요.</span>
+          </div>
+          <div class="custom-inputs-wrapper">
+            <div class="time-input-group">
+              <label for="input-work">집중</label>
+              <input type="number" id="input-work" class="number-input" min="1" max="180" value="20">
+              <span style="font-size:0.75rem; color:var(--text-muted);">분</span>
+            </div>
+            <div class="time-input-group">
+              <label for="input-rest">휴식</label>
+              <input type="number" id="input-rest" class="number-input" min="1" max="3600" value="20">
+              <span style="font-size:0.75rem; color:var(--text-muted);">초</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notification Toggle -->
+        <div class="setting-row">
+          <div class="setting-label">
+            <span class="setting-title">브라우저 알림</span>
+            <span class="setting-description">시간 종료 시 알림 메시지 받기</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-notify" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <!-- Sound Toggle & Test Button -->
+        <div class="setting-row">
+          <div class="setting-label">
+            <span class="setting-title">알림음 재생</span>
+            <span class="setting-description">시간 종료 시 부드러운 효과음 재생</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button id="btn-sound-test" class="sound-test-btn">사운드 테스트</button>
+            <label class="switch">
+              <input type="checkbox" id="toggle-sound" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Health Advice Box -->
+    <div class="tips-box">
+      <div id="tips-icon" class="tips-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+        </svg>
+      </div>
+      <div class="tips-content">
+        <span id="tips-title" class="tips-title">20-20-20 규칙</span>
+        <p id="tips-desc" class="tips-desc">20분 작업 후, 20피트(6m) 먼 곳을 20초간 바라봅니다.</p>
+      </div>
+    </div>
+
+    <!-- Habit Tracker & History -->
+    <div class="settings-section">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <div class="setting-label">
+          <span class="setting-title">눈 휴식 습관 리포트</span>
+          <span class="setting-description">오늘 달성한 눈 휴식 이력입니다.</span>
+        </div>
+        <button id="btn-clear-history" class="sound-test-btn" style="color: var(--color-rest); border-color: rgba(219, 141, 108, 0.2);">이력 삭제</button>
+      </div>
+      
+      <!-- Stats Summary -->
+      <div class="stats-dashboard">
+        <div class="stat-card">
+          <span id="stat-today-count" class="stat-num">0</span>
+          <span class="stat-label">오늘 완료 횟수</span>
+        </div>
+        <div class="stat-card">
+          <span id="stat-total-rest" class="stat-num">0</span>
+          <span class="stat-label">오늘 누적 휴식 시간</span>
+        </div>
+      </div>
+
+      <!-- History List -->
+      <div class="history-list-wrapper">
+        <ul id="history-list" class="history-list">
+          <li class="history-empty">아직 완료된 휴식 이력이 없습니다. 타이머를 실행해 보세요!</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>눈 보호 팁: 화면 밝기를 주변 환경과 비슷하게 조절하고 자주 깜빡여주세요.</span>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
